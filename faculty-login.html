@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Faculty Login – Predictive Analytics · NBKRIST</title>
+    <style>
+        /* (same CSS as before) */
+        :root{--bg-1:#08101a;--bg-2:#0d1720;--accent-1:#6de7ff;--accent-2:#8a7dff;--glass:rgba(255,255,255,0.04);--glass-2:rgba(255,255,255,0.03);--soft:rgba(109,231,255,0.08);--muted:rgba(255,255,255,0.6);--danger:#ff6b6b;--success:#5ef08c;--glass-border:rgba(255,255,255,0.06);--radius:14px;font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+        html,body{height:100%;margin:0;background:radial-gradient(800px 400px at 10% 10%, rgba(138,125,255,0.08), transparent 6%),radial-gradient(700px 300px at 90% 85%, rgba(109,231,255,0.04), transparent 8%),linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);color:#e9f1f7;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-y:auto;min-height:100vh;}
+        header.site-header{position:fixed;top:0;left:0;right:0;height:76px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;backdrop-filter: blur(8px) saturate(120%);background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-bottom:1px solid rgba(255,255,255,0.03);z-index:50;}
+        .brand{display:flex;align-items:center;gap:12px;user-select:none;}
+        .logo{font-size:1.8rem;font-weight:700;color:var(--primary);letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 20px rgba(0, 212, 255, 0.5);}
+        nav.primary-nav{display:flex;gap:18px;align-items:center;}
+        nav.primary-nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:8px 12px;border-radius:10px;transition:all .18s ease;}
+        main{padding-top:110px;display:flex;align-items:flex-start;justify-content:center;min-height:calc(100vh - 110px);padding-bottom:80px;}
+        .login-container{width:420px;max-width:92%;background:linear-gradient(180deg, rgba(255,255,255,0.022), rgba(255,255,255,0.014));border-radius:var(--radius);border:1px solid var(--glass-border);box-shadow:0 20px 60px rgba(2,8,12,0.6),0 2px 8px rgba(255,255,255,0.02);padding:28px;backdrop-filter: blur(10px) saturate(110%);position:relative;overflow:hidden;transform:translateY(18px);opacity:0;animation:cardEnter .7s cubic-bezier(.2,.9,.2,1) forwards;}
+        @keyframes cardEnter{to{transform:none;opacity:1;}}
+        .login-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+        .glass-accent{position:absolute;right:-80px;top:-40px;width:240px;height:240px;background:linear-gradient(135deg, rgba(138,125,255,0.08), rgba(109,231,255,0.06));filter:blur(36px);transform:rotate(22deg);pointer-events:none;border-radius:20px;opacity:0.9;}
+        form.login-form{margin-top:6px;display:flex;flex-direction:column;gap:14px;}
+        .field{position:relative;display:flex;flex-direction:column;}
+        .input-wrap{position:relative;display:flex;align-items:center;}
+        input[type="email"], input[type="password"], input[type="text"]{width:100%;padding:16px 44px 16px 14px;background:transparent;border-radius:10px;border:1px solid rgba(255,255,255,0.04);color:#eaf7ff;outline:none;font-size:14px;transition:box-shadow .18s ease,border-color .12s ease,transform .12s ease;backdrop-filter: blur(6px);}
+        input::placeholder{color:transparent;}
+        label.floating{position:absolute;left:14px;top:14px;color:var(--muted);font-size:13px;pointer-events:none;transform-origin:left top;transition:all .16s cubic-bezier(.2,.9,.2,1);}
+        input:focus + label.floating,input:not(:placeholder-shown) + label.floating,input[data-hasvalue="true"] + label.floating{transform:translateY(-12px) scale(.92);color:var(--accent-1);background:transparent;padding:0 6px;left:12px;}
+        input:focus{border-color:rgba(109,231,255,0.28);box-shadow:0 6px 24px rgba(109,231,255,0.04),0 0 0 6px rgba(109,231,255,0.03);transform:translateY(-1px);}
+        .right-icon{position:absolute;right:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);border-radius:8px;transition:all .16s ease;}
+        .actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;}
+        button.login-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;font-size:15px;font-weight:600;border-radius:12px;border:none;color:#03121a;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));box-shadow:0 12px 38px rgba(138,125,255,0.18);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,opacity .12s ease;}
+        button.login-btn[disabled]{opacity:0.6;cursor:not-allowed;transform:none;box-shadow:none;background:linear-gradient(90deg,rgba(109,231,255,0.18),rgba(138,125,255,0.14));}
+        .btn-spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(3,18,26,0.08);border-top-color:#02121a;animation:spin .9s linear infinite;display:inline-block;transform-origin:center;}
+        @keyframes spin{to{transform:rotate(360deg);}}
+        .error{color:var(--danger);font-weight:600;font-size:13px;padding-top:6px;min-height:20px;}
+        .success{color:var(--success);font-weight:700;font-size:13px;padding-top:6px;}
+        .shake{animation:shake .46s cubic-bezier(.36,.07,.19,.97);}
+        @keyframes shake{10%,90%{transform:translate3d(-1px,0,0);}20%,80%{transform:translate3d(2px,0,0);}30%,50%,70%{transform:translate3d(-4px,0,0);}40%,60%{transform:translate3d(4px,0,0);}}
+        .note{margin-top:12px;font-size:12px;color:var(--muted);}
+        /* dashboard styles */
+        #facultyDashboard{display:none;padding:28px;max-width:1100px;width:100%;}
+        #units{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+        #units button{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer;}
+        #units button.active{background:linear-gradient(90deg,var(--accent-1),var(--accent-2));color:#03121a;}
+        table{width:100%;border-collapse:collapse;margin-top:12px;}
+        th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:left;color:#eaf7f7;}
+        @media (max-width:520px){header.site-header{padding:0 14px;} .login-container{padding:20px;} .logo{width:40px;height:40px;font-size:16px;}}
+    </style>
+</head>
+<body>
+    <header class="site-header" role="banner">
+        <div class="brand" aria-hidden="false"><div class="logo">PREDICTIVE ANALYTICS</div></div>
+        <nav class="primary-nav" role="navigation" aria-label="Primary">
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="syllabus.html">Syllabus</a>
+            <a href="learningpath.html">Learning Path</a>
+            <a href="assessment.html">Assessment</a>
+            <a href="faculty-login.html">Faculty Login</a>
+        </nav>
+    </header>
+
+    <main role="main" style="width:100%;display:flex;justify-content:center;">
+        <!-- Login card -->
+        <section class="login-container" aria-labelledby="fac-login-title" id="loginCard">
+            <div class="glass-accent" aria-hidden="true"></div>
+            <div class="login-head">
+                <div>
+                    <h2 id="fac-login-title">Faculty Login</h2>
+                    <p>Authorized Access Only — Predictive Analytics · NBKRIST</p>
+                </div>
+                <div style="text-align:right"><p style="margin:0;font-size:12px;color:var(--muted)">Secure • Academic Use</p></div>
+            </div>
+
+            <form class="login-form" id="loginForm" autocomplete="on" novalidate>
+                <div class="field">
+                    <div class="input-wrap">
+                        <input id="email" name="email" type="email" required autocomplete="email" placeholder=" " aria-label="Faculty Email or Username" />
+                        <label class="floating" for="email">Faculty Email / Username</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="input-wrap">
+                        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder=" " aria-label="Password" data-hasvalue="false" />
+                        <label class="floating" for="password">Password</label>
+                        <div class="right-icon" id="togglePwd" title="Show / hide password" role="button" aria-pressed="false" tabindex="0">
+                            <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12S5 5 12 5s11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg id="eyeClosed" style="display:none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.74 21.74 0 0 1 5-4.94"></path>
+                                <path d="M1 1l22 22"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" id="loginBtn" class="login-btn" disabled><span id="btnLabel">Log In</span></button>
+                </div>
+
+                <div class="error" id="errorMsg" aria-live="polite" style="min-height:20px"></div>
+                <div class="note">Press Enter to submit · Students: Do not use this page</div>
+            </form>
+        </section>
+
+        <!-- Embedded Dashboard (hidden until login) -->
+        <section id="facultyDashboard" aria-labelledby="dash-title">
+            <h2 id="dash-title">Faculty Dashboard — Unit Reports</h2>
+            <div id="controlsTop" style="display:flex;align-items:center;gap:12px;margin:10px 0;">
+                <div id="units" aria-label="Units"></div>
+                <div id="controls"></div>
+            </div>
+            <div id="status" style="color:var(--muted);margin-bottom:8px"></div>
+            <div id="tableWrap" style="background:transparent;"></div>
+            <div style="margin-top:14px;"><button id="logoutBtn" style="padding:8px 10px;border-radius:8px;">Logout</button></div>
+        </section>
+    </main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp, query, where, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+/* Firebase config */
+const firebaseConfig = {
+  apiKey: "AIzaSyAUtF8h3vGYDxojFifq5Sf-1UI2aNGMHPY",
+  authDomain: "pa-nbkrist-ae8ac.firebaseapp.com",
+  projectId: "pa-nbkrist-ae8ac",
+  storageBucket: "pa-nbkrist-ae8ac.firebasestorage.app",
+  messagingSenderId: "1045102265820",
+  appId: "1:1045102265820:web:7e15b44e9838d4fea77b19",
+  measurementId: "G-PKKPHXMH2W"
+};
+
+/* Hardcoded credentials */
+const CREDENTIALS = { email: "dasaradharami_reddy@nbkrist.org", password: "Dasaradh@nbkr2025" };
+
+/* Init Firebase once */
+let app, db, auth;
+const firebaseReady = (async () => {
+  try {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    try { await signInAnonymously(auth); } catch (e) { console.warn('anon sign-in failed', e); }
+    return true;
+  } catch (e) { console.error('Firebase init error', e); return false; }
+})();
+
+/* Element refs */
+const loginForm = document.getElementById('loginForm');
+const emailEl = document.getElementById('email');
+const pwdEl = document.getElementById('password');
+const loginBtn = document.getElementById('loginBtn');
+const btnLabel = document.getElementById('btnLabel');
+const errorMsg = document.getElementById('errorMsg');
+const toggle = document.getElementById('togglePwd');
+const eyeOpen = document.getElementById('eyeOpen');
+const eyeClosed = document.getElementById('eyeClosed');
+const card = document.getElementById('loginCard');
+
+const dashboard = document.getElementById('facultyDashboard');
+const unitsWrap = document.getElementById('units');
+const controls = document.getElementById('controls');
+const status = document.getElementById('status');
+const tableWrap = document.getElementById('tableWrap');
+const logoutBtn = document.getElementById('logoutBtn');
+
+/* Enable/disable login button */
+function updateButtonState(){
+  const hasEmail = emailEl && emailEl.value.trim().length > 0;
+  const hasPwd = pwdEl && pwdEl.value.trim().length > 0;
+  if (loginBtn) loginBtn.disabled = !(hasEmail && hasPwd);
+  if (pwdEl) pwdEl.setAttribute('data-hasvalue', hasPwd ? 'true' : 'false');
+}
+document.querySelectorAll('input[type="email"], input[type="password"]').forEach(i => i.addEventListener('input', () => {
+  i.setAttribute('data-hasvalue', i.value.trim().length>0?'true':'false');
+  updateButtonState();
+  if (errorMsg) errorMsg.textContent = '';
+}));
+
+/* Password toggle */
+function togglePassword(){
+  const collapsed = pwdEl.type === 'password';
+  pwdEl.type = collapsed ? 'text' : 'password';
+  toggle.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+  eyeOpen.style.display = collapsed ? 'none' : '';
+  eyeClosed.style.display = collapsed ? '' : 'none';
+  pwdEl.focus();
+}
+toggle.addEventListener('click', togglePassword);
+toggle.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); togglePassword(); } });
+
+/* Save login event */
+async function saveFacultyLogin(email){
+  await firebaseReady;
+  if (!db) return false;
+  try {
+    await addDoc(collection(db, 'faculty_logins'), { email, ts: serverTimestamp(), uid: auth?.currentUser?.uid || null });
+    return true;
+  } catch (e) { console.warn('Failed to save faculty login', e); return false; }
+}
+
+/* Login submit */
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (loginBtn.disabled) return;
+  errorMsg.textContent = '';
+  loginBtn.disabled = true;
+  const originalLabel = btnLabel.textContent;
+  btnLabel.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Signing in...';
+  await new Promise(r=>setTimeout(r,400));
+
+  const enteredEmail = emailEl.value.trim();
+  const enteredPwd = pwdEl.value;
+
+  if (enteredEmail.toLowerCase() === CREDENTIALS.email.toLowerCase() && enteredPwd === CREDENTIALS.password) {
+    await saveFacultyLogin(enteredEmail).catch(()=>{});
+    sessionStorage.setItem('facultyAuth','1');
+    showDashboard();
+    return;
+  }
+
+  // invalid
+  errorMsg.textContent = 'Invalid email or password.';
+  card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  setTimeout(()=>{ btnLabel.textContent = originalLabel; updateButtonState(); },650);
+});
+
+/* Show dashboard (no redirect) */
+function showDashboard(){
+  // hide login card, show dashboard
+  if (card) card.style.display = 'none';
+  dashboard.style.display = 'block';
+  btnLabel.textContent = 'Success';
+  const suc = document.createElement('div'); suc.className='success'; suc.textContent='Authenticated — Showing Dashboard';
+  errorMsg.innerHTML=''; errorMsg.appendChild(suc);
+  renderUnits();
+}
+
+/* Logout */
+if (logoutBtn) logoutBtn.addEventListener('click', () => {
+  sessionStorage.removeItem('facultyAuth');
+  dashboard.style.display = 'none';
+  if (card) { card.style.display = ''; }
+  updateButtonState();
+  tableWrap.innerHTML = '';
+  status.textContent = '';
+});
+
+/* Dashboard: render unit buttons */
+function renderUnits(){
+  unitsWrap.innerHTML = '';
+  for (let u=1; u<=5; u++){
+    const btn = document.createElement('button');
+    btn.textContent = `Unit ${u}`;
+    btn.dataset.unit = String(u);
+    btn.addEventListener('click', () => fetchAndShowUnit(u, btn));
+    unitsWrap.appendChild(btn);
+  }
+}
+
+/* Fetch and display submissions for unit, sorted by roll; enable CSV export */
+async function fetchAndShowUnit(unit, btnEl){
+  status.textContent = `Loading Unit ${unit} reports...`;
+  tableWrap.innerHTML = '';
+  controls.innerHTML = '';
+  // mark active
+  document.querySelectorAll('#units button').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  await firebaseReady;
+  try {
+    const q = query(collection(db, 'submissions'), where('unit', '==', unit));
+    const snap = await getDocs(q);
+    const rows = [];
+    snap.forEach(d => {
+      const data = d.data();
+      rows.push({
+        id: d.id,
+        name: data.name || '',
+        roll: (data.roll || '').toString(),
+        branch: data.branch || '',
+        unit: Number(data.unit) || unit,
+        score: Number(data.score) || 0,
+        total: Number(data.total) || 0,
+        started_at: formatTs(data.started_at),
+        submitted_at: formatTs(data.submitted_at),
+        uid: data.uid || ''
+      });
+    });
+
+    // sort by roll numeric if possible
+    rows.sort((a,b) => {
+      const na = Number(a.roll), nb = Number(b.roll);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return a.roll.localeCompare(b.roll);
+    });
+
+    status.textContent = `${rows.length} submission(s) for Unit ${unit}`;
+    renderTable(rows, unit);
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'Error fetching reports. Check Firestore rules / auth.';
+  }
+}
+
+function formatTs(v){
+  if (!v) return '';
+  try { if (typeof v.toDate === 'function') return v.toDate().toISOString(); } catch {}
+  if (typeof v === 'string') return v;
+  return String(v);
+}
+
+function renderTable(rows, unit){
+  tableWrap.innerHTML = '';
+  if (!rows.length) { tableWrap.textContent = 'No submissions for this unit.'; return; }
+
+  const exportBtn = document.createElement('button');
+  exportBtn.textContent = 'Export CSV';
+  exportBtn.style.marginRight = '8px';
+  exportBtn.addEventListener('click', () => exportCSV(rows, `unit-${unit}-report.csv`));
+  controls.appendChild(exportBtn);
+
+  const table = document.createElement('table');
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>Roll</th><th>Name</th><th>Branch</th><th>Score</th><th>Total</th><th>Started At</th><th>Submitted At</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  `;
+  const tbody = table.querySelector('tbody');
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHtml(r.roll)}</td>
+      <td>${escapeHtml(r.name)}</td>
+      <td>${escapeHtml(r.branch)}</td>
+      <td>${r.score}</td>
+      <td>${r.total}</td>
+      <td>${escapeHtml(r.started_at)}</td>
+      <td>${escapeHtml(r.submitted_at)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  tableWrap.appendChild(table);
+}
+
+function escapeHtml(s){ return String(s || '').replace(/"/g,'""'); }
+
+function exportCSV(rows, filename){
+  const headers = ['roll','name','branch','unit','score','total','started_at','submitted_at','uid'];
+  const lines = [headers.join(',')];
+  rows.forEach(r => {
+    const vals = [
+      quote(r.roll), quote(r.name), quote(r.branch), quote(r.unit),
+      quote(r.score), quote(r.total), quote(r.started_at), quote(r.submitted_at), quote(r.uid || '')
+    ];
+    lines.push(vals.join(','));
+  });
+  const csv = lines.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function quote(v){ return `"${String(v || '').replace(/"/g,'""')}"`; }
+
+// Disable right-click and certain key combinations
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('keydown', function (event) {
+            // Disable F12
+            if (event.keyCode === 123) {
+                event.preventDefault();
+            }
+            // Disable Ctrl+Shift+I
+            if (event.ctrlKey && event.shiftKey && event.keyCode === 73) {
+                event.preventDefault();
+            }
+            // Disable Ctrl+U
+            if (event.ctrlKey && event.keyCode === 85) {
+                event.preventDefault();
+            }
+        });
+
+        
+/* initial UX */
+updateButtonState();
+setTimeout(()=>{ if (emailEl) emailEl.focus(); },450);
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') errorMsg.textContent=''; });
+document.addEventListener('contextmenu', ev=>ev.preventDefault());
+</script>
+</body>
+</html>
